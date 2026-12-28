@@ -285,7 +285,8 @@ public class Renderer {
         java.util.Random rnd = new java.util.Random(System.currentTimeMillis() / 90);
         double px = x1, py = y1, pz = z1;
         for (int i = 1; i <= 12; i++) {
-            double k = i / 12.0, j = i == 12 ? 0 : size * 2;
+           float k = i / 12.0f;
+double j = i == 12 ? 0 : size * 2;
             double x = lerp(x1, x2, k) + (rnd.nextDouble() - 0.5) * j;
             double y = lerp(y1, y2, k) + (rnd.nextDouble() - 0.5) * j;
             double z = lerp(z1, z2, k) + (rnd.nextDouble() - 0.5) * j;
