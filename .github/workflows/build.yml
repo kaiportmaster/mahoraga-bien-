@@ -10,30 +10,41 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download source code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Java 8 and 17
+      - name: Setup Java 8
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: |
-            8
-            17
+          java-version: '8'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
 
-      - name: Build mod
+      - name: Find project folder
+        id: project
+        run: |
+          BUILD_FILE=$(find . -type f -name build.gradle -not -path '*/.gradle/*' -print -quit)
+
+          if [ -z "$BUILD_FILE" ]; then
+            echo "ERROR: No se encontró build.gradle"
+            exit 1
+          fi
+
+          BUILD_DIR=$(dirname "$BUILD_FILE")
+          echo "dir=$BUILD_DIR" >> "$GITHUB_OUTPUT"
+          echo "Proyecto encontrado en: $BUILD_DIR"
+
+      - name: Build Mahoraga
+        working-directory: ${{ steps.project.outputs.dir }}
         run: gradle build --no-daemon --stacktrace
-        env:
-          GRADLE_OPTS: -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: Mahoraga-1.7.10
-          path: build/libs/*.jar
+          path: ${{ steps.project.outputs.dir }}/build/libs/*.jar
           if-no-files-found: error
