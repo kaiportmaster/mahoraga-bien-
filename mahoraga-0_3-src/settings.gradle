@@ -2,10 +2,23 @@
 pluginManagement {
     repositories {
         maven {
+            name = "GTNH Releases"
+            url = "https://nexus.gtnewhorizons.com/repository/releases/"
+        }
+        maven {
+            name = "GTNH Public"
             url = "https://nexus.gtnewhorizons.com/repository/public/"
         }
         gradlePluginPortal()
         mavenCentral()
+    }
+
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "com.gtnewhorizons.retrofuturagradle") {
+                useModule("com.gtnewhorizons:retrofuturagradle:${requested.version}")
+            }
+        }
     }
 }
 
